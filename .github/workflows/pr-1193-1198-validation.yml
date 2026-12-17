@@ -52,7 +52,8 @@ jobs:
           PY
           db fosslight < "$RUNNER_TEMP/runtime-table.sql"
           test "$(db -N -e "SELECT table_collation FROM information_schema.tables WHERE table_schema='fosslight' AND table_name='OSV_SEARCH_MASTER_TEMP';")" = utf8mb4_general_ci
-          db -e "CREATE USER IF NOT EXISTS 'fosslight'@'%' IDENTIFIED BY 'disposable-app-test'; GRANT ALL ON fosslight.* TO 'fosslight'@'%';"
+          db -e "ALTER USER 'fosslight'@'%' IDENTIFIED BY 'disposable-app-test'; ALTER USER 'fosslight'@'localhost' IDENTIFIED BY 'disposable-app-test';"
+          docker exec -e MYSQL_PWD=disposable-app-test "$DB_CONTAINER" mariadb -h127.0.0.1 -ufosslight fosslight -e 'SELECT 1;'
       - name: Run actual upload controller regression tests
         env:
           SPRING_DATASOURCE_URL: jdbc:mariadb://127.0.0.1:3306/fosslight
